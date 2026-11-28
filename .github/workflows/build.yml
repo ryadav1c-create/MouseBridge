@@ -62,8 +62,8 @@ jobs:
                   applicationId "com.bridge.mouse"
                   minSdk 26
                   targetSdk 34
-                  versionCode 2
-                  versionName "2.0"
+                  versionCode 3
+                  versionName "2.1"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_1_8
@@ -189,6 +189,52 @@ jobs:
           </selector>
           EOF
 
+          cat << 'EOF' > app/src/main/res/drawable/bg_btn_step.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <selector xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:state_pressed="true">
+                  <shape android:shape="rectangle">
+                      <solid android:color="#38BDF8" />
+                      <corners android:radius="8dp" />
+                  </shape>
+              </item>
+              <item>
+                  <shape android:shape="rectangle">
+                      <solid android:color="#1E293B" />
+                      <stroke android:width="1dp" android:color="#475569" />
+                      <corners android:radius="8dp" />
+                  </shape>
+              </item>
+          </selector>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_dpi_chip_active.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#0284C7" />
+              <stroke android:width="1dp" android:color="#38BDF8" />
+              <corners android:radius="6dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_dpi_chip_idle.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#0F172A" />
+              <stroke android:width="1dp" android:color="#334155" />
+              <corners android:radius="6dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_seekbar_thumb.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+              <size android:width="18dp" android:height="18dp" />
+              <solid android:color="#38BDF8" />
+              <stroke android:width="2dp" android:color="#F8FAFC" />
+          </shape>
+          EOF
+
           cat << 'EOF' > app/src/main/res/drawable/bg_pad_connect.xml
           <?xml version="1.0" encoding="utf-8"?>
           <selector xmlns:android="http://schemas.android.com/apk/res/android">
@@ -265,7 +311,7 @@ jobs:
               android:layout_height="match_parent"
               android:orientation="vertical"
               android:background="#0B0F19"
-              android:padding="14dp">
+              android:padding="12dp">
 
               <!-- Header + Keep Awake Toggle -->
               <LinearLayout
@@ -280,7 +326,7 @@ jobs:
                       android:layout_weight="1"
                       android:text="Mouse Bridge"
                       android:textColor="#F8FAFC"
-                      android:textSize="18sp"
+                      android:textSize="17sp"
                       android:textStyle="bold" />
 
                   <Switch
@@ -289,8 +335,8 @@ jobs:
                       android:layout_height="wrap_content"
                       android:text="Keep Awake"
                       android:textColor="#CBD5E1"
-                      android:textSize="13sp"
-                      android:switchPadding="8dp"
+                      android:textSize="12sp"
+                      android:switchPadding="6dp"
                       android:checked="true" />
               </LinearLayout>
 
@@ -298,27 +344,27 @@ jobs:
               <TextView
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:layout_marginTop="10dp"
+                  android:layout_marginTop="8dp"
                   android:text="LAPTOP IP ADDRESS"
                   android:textColor="#CBD5E1"
-                  android:textSize="11sp"
+                  android:textSize="10sp"
                   android:textStyle="bold"
                   android:letterSpacing="0.08" />
 
               <EditText
                   android:id="@+id/ipInput"
                   android:layout_width="match_parent"
-                  android:layout_height="48dp"
-                  android:layout_marginTop="6dp"
+                  android:layout_height="44dp"
+                  android:layout_marginTop="4dp"
                   android:background="@drawable/bg_ip_input"
-                  android:paddingStart="14dp"
-                  android:paddingEnd="14dp"
+                  android:paddingStart="12dp"
+                  android:paddingEnd="12dp"
                   android:text="10.82.236.24"
                   android:hint="Enter Laptop IP"
                   android:textColor="#0F172A"
                   android:textColorHint="#475569"
                   android:textCursorDrawable="@drawable/cursor_dark"
-                  android:textSize="16sp"
+                  android:textSize="15sp"
                   android:textStyle="bold"
                   android:singleLine="true"
                   android:imeOptions="actionDone"
@@ -328,14 +374,14 @@ jobs:
               <LinearLayout
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:layout_marginTop="10dp"
+                  android:layout_marginTop="8dp"
                   android:background="@drawable/bg_status_card"
                   android:gravity="center_vertical"
                   android:orientation="horizontal"
                   android:paddingStart="12dp"
                   android:paddingEnd="12dp"
-                  android:paddingTop="10dp"
-                  android:paddingBottom="10dp">
+                  android:paddingTop="8dp"
+                  android:paddingBottom="8dp">
 
                   <View
                       android:id="@+id/statusDot"
@@ -351,8 +397,135 @@ jobs:
                       android:layout_marginStart="10dp"
                       android:text="Ready • Disconnected"
                       android:textColor="#E2E8F0"
-                      android:textSize="14sp"
+                      android:textSize="13sp"
                       android:textStyle="bold" />
+              </LinearLayout>
+
+              <!-- Sensitivity & Hardware DPI Control Card -->
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="8dp"
+                  android:background="@drawable/bg_status_card"
+                  android:orientation="vertical"
+                  android:paddingStart="10dp"
+                  android:paddingEnd="10dp"
+                  android:paddingTop="8dp"
+                  android:paddingBottom="8dp">
+
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:orientation="horizontal"
+                      android:gravity="center_vertical">
+
+                      <TextView
+                          android:id="@+id/sensValueText"
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:text="Speed: 1.00x (1200 eDPI)"
+                          android:textColor="#38BDF8"
+                          android:textSize="12sp"
+                          android:textStyle="bold"
+                          android:clickable="true"
+                          android:focusable="true" />
+
+                      <TextView
+                          android:id="@+id/chipDpi800"
+                          android:layout_width="wrap_content"
+                          android:layout_height="24dp"
+                          android:layout_marginEnd="4dp"
+                          android:background="@drawable/bg_dpi_chip_idle"
+                          android:gravity="center"
+                          android:paddingStart="7dp"
+                          android:paddingEnd="7dp"
+                          android:text="800"
+                          android:textColor="#CBD5E1"
+                          android:textSize="11sp"
+                          android:textStyle="bold"
+                          android:clickable="true"
+                          android:focusable="true" />
+
+                      <TextView
+                          android:id="@+id/chipDpi1200"
+                          android:layout_width="wrap_content"
+                          android:layout_height="24dp"
+                          android:layout_marginEnd="4dp"
+                          android:background="@drawable/bg_dpi_chip_active"
+                          android:gravity="center"
+                          android:paddingStart="7dp"
+                          android:paddingEnd="7dp"
+                          android:text="1200"
+                          android:textColor="#FFFFFF"
+                          android:textSize="11sp"
+                          android:textStyle="bold"
+                          android:clickable="true"
+                          android:focusable="true" />
+
+                      <TextView
+                          android:id="@+id/chipDpi1600"
+                          android:layout_width="wrap_content"
+                          android:layout_height="24dp"
+                          android:background="@drawable/bg_dpi_chip_idle"
+                          android:gravity="center"
+                          android:paddingStart="7dp"
+                          android:paddingEnd="7dp"
+                          android:text="1600"
+                          android:textColor="#CBD5E1"
+                          android:textSize="11sp"
+                          android:textStyle="bold"
+                          android:clickable="true"
+                          android:focusable="true" />
+                  </LinearLayout>
+
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="6dp"
+                      android:orientation="horizontal"
+                      android:gravity="center_vertical">
+
+                      <TextView
+                          android:id="@+id/btnSensDown"
+                          android:layout_width="32dp"
+                          android:layout_height="32dp"
+                          android:background="@drawable/bg_btn_step"
+                          android:gravity="center"
+                          android:text="−"
+                          android:textColor="#F8FAFC"
+                          android:textSize="18sp"
+                          android:textStyle="bold"
+                          android:clickable="true"
+                          android:focusable="true" />
+
+                      <SeekBar
+                          android:id="@+id/seekSensitivity"
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:layout_marginStart="6dp"
+                          android:layout_marginEnd="6dp"
+                          android:max="38"
+                          android:progress="18"
+                          android:progressTint="#38BDF8"
+                          android:progressBackgroundTint="#334155"
+                          android:thumb="@drawable/bg_seekbar_thumb"
+                          android:splitTrack="false" />
+
+                      <TextView
+                          android:id="@+id/btnSensUp"
+                          android:layout_width="32dp"
+                          android:layout_height="32dp"
+                          android:background="@drawable/bg_btn_step"
+                          android:gravity="center"
+                          android:text="+"
+                          android:textColor="#F8FAFC"
+                          android:textSize="18sp"
+                          android:textStyle="bold"
+                          android:clickable="true"
+                          android:focusable="true" />
+                  </LinearLayout>
               </LinearLayout>
 
               <!-- Session Controls (Shown while Connected) -->
@@ -360,34 +533,34 @@ jobs:
                   android:id="@+id/sessionControlsRow"
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:layout_marginTop="10dp"
+                  android:layout_marginTop="8dp"
                   android:orientation="horizontal"
                   android:visibility="gone">
 
                   <Button
                       android:id="@+id/btnReleaseCapture"
                       android:layout_width="0dp"
-                      android:layout_height="44dp"
+                      android:layout_height="40dp"
                       android:layout_weight="1"
                       android:layout_marginEnd="6dp"
                       android:background="@drawable/bg_btn_secondary"
                       android:text="Release Capture"
                       android:textAllCaps="false"
                       android:textColor="#F8FAFC"
-                      android:textSize="14sp"
+                      android:textSize="13sp"
                       android:textStyle="bold" />
 
                   <Button
                       android:id="@+id/btnDisconnect"
                       android:layout_width="0dp"
-                      android:layout_height="44dp"
+                      android:layout_height="40dp"
                       android:layout_weight="1"
                       android:layout_marginStart="6dp"
                       android:background="@drawable/bg_btn_danger"
                       android:text="Disconnect"
                       android:textAllCaps="false"
                       android:textColor="#FFFFFF"
-                      android:textSize="14sp"
+                      android:textSize="13sp"
                       android:textStyle="bold" />
               </LinearLayout>
 
@@ -397,8 +570,8 @@ jobs:
                   android:layout_width="match_parent"
                   android:layout_height="0dp"
                   android:layout_weight="1"
-                  android:layout_marginTop="12dp"
-                  android:minHeight="130dp"
+                  android:layout_marginTop="10dp"
+                  android:minHeight="110dp"
                   android:background="@drawable/bg_pad_connect"
                   android:clickable="true"
                   android:focusable="true"
@@ -410,7 +583,7 @@ jobs:
                       android:layout_gravity="center"
                       android:gravity="center"
                       android:orientation="vertical"
-                      android:padding="16dp"
+                      android:padding="14dp"
                       android:clickable="false"
                       android:focusable="false">
 
@@ -421,7 +594,7 @@ jobs:
                           android:gravity="center"
                           android:text="CONNECT &amp; CAPTURE"
                           android:textColor="#FFFFFF"
-                          android:textSize="22sp"
+                          android:textSize="21sp"
                           android:textStyle="bold"
                           android:letterSpacing="0.04"
                           android:clickable="false"
@@ -431,11 +604,11 @@ jobs:
                           android:id="@+id/padSubtitle"
                           android:layout_width="wrap_content"
                           android:layout_height="wrap_content"
-                          android:layout_marginTop="8dp"
+                          android:layout_marginTop="6dp"
                           android:gravity="center"
                           android:text="Tap to connect UDP bridge and lock mouse"
                           android:textColor="#ECFDF5"
-                          android:textSize="13sp"
+                          android:textSize="12sp"
                           android:clickable="false"
                           android:focusable="false" />
                   </LinearLayout>
@@ -612,7 +785,6 @@ jobs:
                               stopSelf()
                               return START_NOT_STICKY
                           }
-                          // Must enter foreground synchronously within 5s of startForegroundService()
                           promoteToForeground(ip, isPointerCaptured)
                           startSession(ip)
                           return START_STICKY
@@ -974,8 +1146,11 @@ jobs:
           import android.widget.Button
           import android.widget.EditText
           import android.widget.LinearLayout
+          import android.widget.SeekBar
           import android.widget.Switch
           import android.widget.TextView
+          import java.util.Locale
+          import kotlin.math.roundToInt
 
           class MainActivity : Activity() {
 
@@ -983,14 +1158,29 @@ jobs:
                   private const val PREFS_NAME = "mouse_bridge_prefs"
                   private const val KEY_LAST_IP = "last_ip"
                   private const val KEY_KEEP_AWAKE = "keep_awake"
+                  private const val KEY_SENS_PROGRESS = "sens_progress"
+                  private const val KEY_HARDWARE_DPI = "hardware_dpi"
                   private const val DEFAULT_IP = "10.82.236.24"
                   private const val REQ_NOTIF_PERMISSION = 2001
+
+                  // Sensitivity range: 0.10x to 2.00x in exact 0.05x steps (progress 0..38)
+                  private const val SENS_MIN_PERCENT = 10
+                  private const val SENS_STEP_PERCENT = 5
+                  private const val SENS_MAX_PROGRESS = 38
+                  private const val SENS_DEFAULT_PROGRESS = 18 // 1.00x
               }
 
               private lateinit var ipInput: EditText
               private lateinit var switchKeepAwake: Switch
               private lateinit var statusDot: View
               private lateinit var statusText: TextView
+              private lateinit var sensValueText: TextView
+              private lateinit var chipDpi800: TextView
+              private lateinit var chipDpi1200: TextView
+              private lateinit var chipDpi1600: TextView
+              private lateinit var btnSensDown: TextView
+              private lateinit var btnSensUp: TextView
+              private lateinit var seekSensitivity: SeekBar
               private lateinit var sessionControlsRow: LinearLayout
               private lateinit var btnReleaseCapture: Button
               private lateinit var btnDisconnect: Button
@@ -1001,6 +1191,9 @@ jobs:
               private var isCaptured = false
               private var pendingAutoCapture = false
               private var keepAwakeEnabled = true
+
+              private var sensitivityMultiplier = 1.0f
+              private var hardwareDpi = 1200
 
               private var lastBtnState = 0
               private var remX = 0f
@@ -1014,6 +1207,13 @@ jobs:
                   switchKeepAwake = findViewById(R.id.switchKeepAwake)
                   statusDot = findViewById(R.id.statusDot)
                   statusText = findViewById(R.id.statusText)
+                  sensValueText = findViewById(R.id.sensValueText)
+                  chipDpi800 = findViewById(R.id.chipDpi800)
+                  chipDpi1200 = findViewById(R.id.chipDpi1200)
+                  chipDpi1600 = findViewById(R.id.chipDpi1600)
+                  btnSensDown = findViewById(R.id.btnSensDown)
+                  btnSensUp = findViewById(R.id.btnSensUp)
+                  seekSensitivity = findViewById(R.id.seekSensitivity)
                   sessionControlsRow = findViewById(R.id.sessionControlsRow)
                   btnReleaseCapture = findViewById(R.id.btnReleaseCapture)
                   btnDisconnect = findViewById(R.id.btnDisconnect)
@@ -1032,6 +1232,51 @@ jobs:
                       prefs.edit().putBoolean(KEY_KEEP_AWAKE, isChecked).apply()
                       applyKeepScreenOn(isChecked)
                   }
+
+                  // Initialize Sensitivity Slider & Hardware DPI Reference Chips
+                  val savedProgress = prefs.getInt(KEY_SENS_PROGRESS, SENS_DEFAULT_PROGRESS)
+                      .coerceIn(0, SENS_MAX_PROGRESS)
+                  hardwareDpi = prefs.getInt(KEY_HARDWARE_DPI, 1200)
+                  if (hardwareDpi != 800 && hardwareDpi != 1200 && hardwareDpi != 1600) {
+                      hardwareDpi = 1200
+                  }
+
+                  seekSensitivity.max = SENS_MAX_PROGRESS
+                  seekSensitivity.progress = savedProgress
+                  applySensitivityProgress(savedProgress, persist = false)
+                  updateDpiChipsUi()
+
+                  seekSensitivity.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                      override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                          applySensitivityProgress(progress, persist = fromUser)
+                      }
+                      override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+                      override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                          seekBar?.let { applySensitivityProgress(it.progress, persist = true) }
+                      }
+                  })
+
+                  btnSensDown.setOnClickListener {
+                      val next = (seekSensitivity.progress - 1).coerceAtLeast(0)
+                      seekSensitivity.progress = next
+                      applySensitivityProgress(next, persist = true)
+                  }
+
+                  btnSensUp.setOnClickListener {
+                      val next = (seekSensitivity.progress + 1).coerceAtMost(SENS_MAX_PROGRESS)
+                      seekSensitivity.progress = next
+                      applySensitivityProgress(next, persist = true)
+                  }
+
+                  // Tap readout to reset quickly to 1.00x
+                  sensValueText.setOnClickListener {
+                      seekSensitivity.progress = SENS_DEFAULT_PROGRESS
+                      applySensitivityProgress(SENS_DEFAULT_PROGRESS, persist = true)
+                  }
+
+                  chipDpi800.setOnClickListener { selectHardwareDpi(800) }
+                  chipDpi1200.setOnClickListener { selectHardwareDpi(1200) }
+                  chipDpi1600.setOnClickListener { selectHardwareDpi(1600) }
 
                   ipInput.setOnEditorActionListener { _, actionId, _ ->
                       if (actionId == EditorInfo.IME_ACTION_DONE) {
@@ -1106,7 +1351,6 @@ jobs:
                   super.onPause()
                   applyKeepScreenOn(false)
                   if (isCaptured) {
-                      // Ensure no buttons stay stuck if window is minimized or unfocused
                       releaseHeldButtons()
                   }
               }
@@ -1131,6 +1375,54 @@ jobs:
                   super.onWindowFocusChanged(hasFocus)
                   if (!hasFocus && isCaptured) {
                       handlePointerCaptureState(false)
+                  }
+              }
+
+              private fun applySensitivityProgress(progress: Int, persist: Boolean) {
+                  val clamped = progress.coerceIn(0, SENS_MAX_PROGRESS)
+                  val percent = SENS_MIN_PERCENT + (clamped * SENS_STEP_PERCENT)
+                  sensitivityMultiplier = percent / 100f
+                  remX = 0f
+                  remY = 0f
+                  updateSensitivityLabel()
+
+                  if (persist) {
+                      getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                          .edit()
+                          .putInt(KEY_SENS_PROGRESS, clamped)
+                          .apply()
+                  }
+              }
+
+              private fun selectHardwareDpi(dpi: Int) {
+                  hardwareDpi = dpi
+                  getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                      .edit()
+                      .putInt(KEY_HARDWARE_DPI, dpi)
+                      .apply()
+                  updateDpiChipsUi()
+                  updateSensitivityLabel()
+              }
+
+              private fun updateSensitivityLabel() {
+                  val effectiveDpi = (hardwareDpi * sensitivityMultiplier).roundToInt()
+                  val multStr = String.format(Locale.US, "%.2fx", sensitivityMultiplier)
+                  sensValueText.text = "Speed: $multStr ($effectiveDpi eDPI)"
+              }
+
+              private fun updateDpiChipsUi() {
+                  applyChipStyle(chipDpi800, hardwareDpi == 800)
+                  applyChipStyle(chipDpi1200, hardwareDpi == 1200)
+                  applyChipStyle(chipDpi1600, hardwareDpi == 1600)
+              }
+
+              private fun applyChipStyle(chip: TextView, active: Boolean) {
+                  if (active) {
+                      chip.setBackgroundResource(R.drawable.bg_dpi_chip_active)
+                      chip.setTextColor(Color.WHITE)
+                  } else {
+                      chip.setBackgroundResource(R.drawable.bg_dpi_chip_idle)
+                      chip.setTextColor(Color.parseColor("#CBD5E1"))
                   }
               }
 
@@ -1198,25 +1490,29 @@ jobs:
               private fun handleCapturedPointerEvent(event: MotionEvent): Boolean {
                   if (!BridgeService.isConnected) return false
 
-                  // Sum batched historical deltas + current sample with sub-pixel remainder tracking
-                  var sumX = remX
-                  var sumY = remY
+                  // Sum raw historical + current deltas, then scale with lossless remainder tracking
+                  var rawX = 0f
+                  var rawY = 0f
                   var sumScroll = 0f
 
                   val history = event.historySize
                   for (h in 0 until history) {
-                      sumX += event.getHistoricalX(h)
-                      sumY += event.getHistoricalY(h)
+                      rawX += event.getHistoricalX(h)
+                      rawY += event.getHistoricalY(h)
                       sumScroll += event.getHistoricalAxisValue(MotionEvent.AXIS_VSCROLL, h)
                   }
-                  sumX += event.x
-                  sumY += event.y
+                  rawX += event.x
+                  rawY += event.y
                   sumScroll += event.getAxisValue(MotionEvent.AXIS_VSCROLL)
 
-                  val dx = sumX.toInt()
-                  val dy = sumY.toInt()
-                  remX = sumX - dx
-                  remY = sumY - dy
+                  val sens = sensitivityMultiplier
+                  val totalX = remX + (rawX * sens)
+                  val totalY = remY + (rawY * sens)
+
+                  val dx = totalX.toInt()
+                  val dy = totalY.toInt()
+                  remX = totalX - dx
+                  remY = totalY - dy
 
                   if (dx != 0 || dy != 0) {
                       BridgeService.enqueueMove(dx, dy)
