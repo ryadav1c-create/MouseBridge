@@ -24,6 +24,7 @@ jobs:
         run: |
           mkdir -p app/src/main/java/com/bridge/mouse
           mkdir -p app/src/main/res/layout
+          mkdir -p app/src/main/res/drawable
 
           cat << 'EOF' > settings.gradle
           rootProject.name = "MouseBridge"
@@ -61,8 +62,8 @@ jobs:
                   applicationId "com.bridge.mouse"
                   minSdk 26
                   targetSdk 34
-                  versionCode 1
-                  versionName "1.0"
+                  versionCode 2
+                  versionName "2.0"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_1_8
@@ -78,18 +79,183 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+              <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+              <uses-permission android:name="android.permission.WAKE_LOCK" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
               <application
                   android:allowBackup="true"
                   android:label="Mouse Bridge"
-                  android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
-                  <activity android:name=".MainActivity" android:exported="true">
+                  android:theme="@android:style/Theme.Material.NoActionBar">
+
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:launchMode="singleTop"
+                      android:resizeableActivity="true"
+                      android:windowSoftInputMode="stateHidden|adjustResize"
+                      android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
                           <category android:name="android.intent.category.LAUNCHER" />
                       </intent-filter>
                   </activity>
+
+                  <service
+                      android:name=".BridgeService"
+                      android:exported="false"
+                      android:foregroundServiceType="connectedDevice" />
               </application>
           </manifest>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_ip_input.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <selector xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:state_focused="true">
+                  <shape android:shape="rectangle">
+                      <solid android:color="#FFFFFF" />
+                      <stroke android:width="2dp" android:color="#38BDF8" />
+                      <corners android:radius="10dp" />
+                  </shape>
+              </item>
+              <item>
+                  <shape android:shape="rectangle">
+                      <solid android:color="#F8FAFC" />
+                      <stroke android:width="2dp" android:color="#94A3B8" />
+                      <corners android:radius="10dp" />
+                  </shape>
+              </item>
+          </selector>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/cursor_dark.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <size android:width="2dp" />
+              <solid android:color="#0F172A" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_status_card.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#151C2C" />
+              <stroke android:width="1dp" android:color="#263248" />
+              <corners android:radius="10dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_btn_secondary.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <selector xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:state_pressed="true">
+                  <shape android:shape="rectangle">
+                      <solid android:color="#334155" />
+                      <stroke android:width="1dp" android:color="#64748B" />
+                      <corners android:radius="10dp" />
+                  </shape>
+              </item>
+              <item>
+                  <shape android:shape="rectangle">
+                      <solid android:color="#1E293B" />
+                      <stroke android:width="1dp" android:color="#475569" />
+                      <corners android:radius="10dp" />
+                  </shape>
+              </item>
+          </selector>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_btn_danger.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <selector xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:state_pressed="true">
+                  <shape android:shape="rectangle">
+                      <solid android:color="#7F1D1D" />
+                      <stroke android:width="1dp" android:color="#F87171" />
+                      <corners android:radius="10dp" />
+                  </shape>
+              </item>
+              <item>
+                  <shape android:shape="rectangle">
+                      <solid android:color="#991B1B" />
+                      <stroke android:width="1dp" android:color="#EF4444" />
+                      <corners android:radius="10dp" />
+                  </shape>
+              </item>
+          </selector>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_pad_connect.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <selector xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:state_pressed="true">
+                  <shape android:shape="rectangle">
+                      <solid android:color="#059669" />
+                      <stroke android:width="2dp" android:color="#6EE7B7" />
+                      <corners android:radius="16dp" />
+                  </shape>
+              </item>
+              <item>
+                  <shape android:shape="rectangle">
+                      <solid android:color="#10B981" />
+                      <stroke android:width="2dp" android:color="#34D399" />
+                      <corners android:radius="16dp" />
+                  </shape>
+              </item>
+          </selector>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_pad_recapture.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <selector xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:state_pressed="true">
+                  <shape android:shape="rectangle">
+                      <solid android:color="#1D4ED8" />
+                      <stroke android:width="2dp" android:color="#93C5FD" />
+                      <corners android:radius="16dp" />
+                  </shape>
+              </item>
+              <item>
+                  <shape android:shape="rectangle">
+                      <solid android:color="#2563EB" />
+                      <stroke android:width="2dp" android:color="#60A5FA" />
+                      <corners android:radius="16dp" />
+                  </shape>
+              </item>
+          </selector>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_pad_captured.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#064E3B" />
+              <stroke android:width="2dp" android:color="#10B981" />
+              <corners android:radius="16dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/dot_status.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+              <solid android:color="#FFFFFF" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/ic_mouse_notif.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp"
+              android:height="24dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:fillColor="#FFFFFF"
+                  android:pathData="M13,1.07V9h7c0,-4.08 -3.05,-7.44 -7,-7.93zM4,15c0,4.42 3.58,8 8,8s8,-3.58 8,-8v-4H4v4zM11,1.07C7.05,1.56 4,4.92 4,9h7V1.07z" />
+          </vector>
           EOF
 
           cat << 'EOF' > app/src/main/res/layout/activity_main.xml
@@ -98,92 +264,1074 @@ jobs:
               android:layout_width="match_parent"
               android:layout_height="match_parent"
               android:orientation="vertical"
-              android:background="#121212"
-              android:padding="16dp">
-              <EditText android:id="@+id/ipInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="10.82.236.24" android:textColor="#FFFFFF" android:textColorHint="#888888" android:hint="Laptop IP" android:inputType="textUri" />
-              <Button android:id="@+id/btnConnect" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Connect &amp; Capture Mouse" />
-              <TextView android:id="@+id/statusText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Status: Ready" android:textColor="#4CAF50" android:textSize="16sp" />
-              <View android:id="@+id/capturePad" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="16dp" android:background="#1E1E1E" android:focusable="true" android:focusableInTouchMode="true" />
+              android:background="#0B0F19"
+              android:padding="14dp">
+
+              <!-- Header + Keep Awake Toggle -->
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:orientation="horizontal"
+                  android:gravity="center_vertical">
+
+                  <TextView
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content"
+                      android:layout_weight="1"
+                      android:text="Mouse Bridge"
+                      android:textColor="#F8FAFC"
+                      android:textSize="18sp"
+                      android:textStyle="bold" />
+
+                  <Switch
+                      android:id="@+id/switchKeepAwake"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:text="Keep Awake"
+                      android:textColor="#CBD5E1"
+                      android:textSize="13sp"
+                      android:switchPadding="8dp"
+                      android:checked="true" />
+              </LinearLayout>
+
+              <!-- High-Contrast Laptop IP Field -->
+              <TextView
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="10dp"
+                  android:text="LAPTOP IP ADDRESS"
+                  android:textColor="#CBD5E1"
+                  android:textSize="11sp"
+                  android:textStyle="bold"
+                  android:letterSpacing="0.08" />
+
+              <EditText
+                  android:id="@+id/ipInput"
+                  android:layout_width="match_parent"
+                  android:layout_height="48dp"
+                  android:layout_marginTop="6dp"
+                  android:background="@drawable/bg_ip_input"
+                  android:paddingStart="14dp"
+                  android:paddingEnd="14dp"
+                  android:text="10.82.236.24"
+                  android:hint="Enter Laptop IP"
+                  android:textColor="#0F172A"
+                  android:textColorHint="#475569"
+                  android:textCursorDrawable="@drawable/cursor_dark"
+                  android:textSize="16sp"
+                  android:textStyle="bold"
+                  android:singleLine="true"
+                  android:imeOptions="actionDone"
+                  android:inputType="textUri|textNoSuggestions" />
+
+              <!-- Status Indicator Card -->
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="10dp"
+                  android:background="@drawable/bg_status_card"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal"
+                  android:paddingStart="12dp"
+                  android:paddingEnd="12dp"
+                  android:paddingTop="10dp"
+                  android:paddingBottom="10dp">
+
+                  <View
+                      android:id="@+id/statusDot"
+                      android:layout_width="10dp"
+                      android:layout_height="10dp"
+                      android:background="@drawable/dot_status" />
+
+                  <TextView
+                      android:id="@+id/statusText"
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content"
+                      android:layout_weight="1"
+                      android:layout_marginStart="10dp"
+                      android:text="Ready • Disconnected"
+                      android:textColor="#E2E8F0"
+                      android:textSize="14sp"
+                      android:textStyle="bold" />
+              </LinearLayout>
+
+              <!-- Session Controls (Shown while Connected) -->
+              <LinearLayout
+                  android:id="@+id/sessionControlsRow"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="10dp"
+                  android:orientation="horizontal"
+                  android:visibility="gone">
+
+                  <Button
+                      android:id="@+id/btnReleaseCapture"
+                      android:layout_width="0dp"
+                      android:layout_height="44dp"
+                      android:layout_weight="1"
+                      android:layout_marginEnd="6dp"
+                      android:background="@drawable/bg_btn_secondary"
+                      android:text="Release Capture"
+                      android:textAllCaps="false"
+                      android:textColor="#F8FAFC"
+                      android:textSize="14sp"
+                      android:textStyle="bold" />
+
+                  <Button
+                      android:id="@+id/btnDisconnect"
+                      android:layout_width="0dp"
+                      android:layout_height="44dp"
+                      android:layout_weight="1"
+                      android:layout_marginStart="6dp"
+                      android:background="@drawable/bg_btn_danger"
+                      android:text="Disconnect"
+                      android:textAllCaps="false"
+                      android:textColor="#FFFFFF"
+                      android:textSize="14sp"
+                      android:textStyle="bold" />
+              </LinearLayout>
+
+              <!-- Large Interactive Lower Area: Connect / Re-Capture / Active Capture Pad -->
+              <com.bridge.mouse.CapturePadView
+                  android:id="@+id/capturePad"
+                  android:layout_width="match_parent"
+                  android:layout_height="0dp"
+                  android:layout_weight="1"
+                  android:layout_marginTop="12dp"
+                  android:minHeight="130dp"
+                  android:background="@drawable/bg_pad_connect"
+                  android:clickable="true"
+                  android:focusable="true"
+                  android:focusableInTouchMode="true">
+
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_gravity="center"
+                      android:gravity="center"
+                      android:orientation="vertical"
+                      android:padding="16dp"
+                      android:clickable="false"
+                      android:focusable="false">
+
+                      <TextView
+                          android:id="@+id/padTitle"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:gravity="center"
+                          android:text="CONNECT &amp; CAPTURE"
+                          android:textColor="#FFFFFF"
+                          android:textSize="22sp"
+                          android:textStyle="bold"
+                          android:letterSpacing="0.04"
+                          android:clickable="false"
+                          android:focusable="false" />
+
+                      <TextView
+                          android:id="@+id/padSubtitle"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:layout_marginTop="8dp"
+                          android:gravity="center"
+                          android:text="Tap to connect UDP bridge and lock mouse"
+                          android:textColor="#ECFDF5"
+                          android:textSize="13sp"
+                          android:clickable="false"
+                          android:focusable="false" />
+                  </LinearLayout>
+              </com.bridge.mouse.CapturePadView>
           </LinearLayout>
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/bridge/mouse/CapturePadView.kt
+          package com.bridge.mouse
+
+          import android.content.Context
+          import android.util.AttributeSet
+          import android.view.MotionEvent
+          import android.widget.FrameLayout
+
+          class CapturePadView @JvmOverloads constructor(
+              context: Context,
+              attrs: AttributeSet? = null,
+              defStyleAttr: Int = 0
+          ) : FrameLayout(context, attrs, defStyleAttr) {
+
+              var onCaptureStateChanged: ((Boolean) -> Unit)? = null
+              var onCapturedMotion: ((MotionEvent) -> Boolean)? = null
+
+              override fun onPointerCaptureChange(hasCapture: Boolean) {
+                  super.onPointerCaptureChange(hasCapture)
+                  onCaptureStateChanged?.invoke(hasCapture)
+              }
+
+              override fun onCapturedPointerEvent(event: MotionEvent): Boolean {
+                  return onCapturedMotion?.invoke(event) ?: super.onCapturedPointerEvent(event)
+              }
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/bridge/mouse/BridgeService.kt
+          package com.bridge.mouse
+
+          import android.app.Notification
+          import android.app.NotificationChannel
+          import android.app.NotificationManager
+          import android.app.PendingIntent
+          import android.app.Service
+          import android.content.Context
+          import android.content.Intent
+          import android.content.pm.ServiceInfo
+          import android.graphics.drawable.Icon
+          import android.net.wifi.WifiManager
+          import android.os.Build
+          import android.os.Handler
+          import android.os.IBinder
+          import android.os.Looper
+          import android.os.Process
+          import java.net.DatagramPacket
+          import java.net.DatagramSocket
+          import java.net.InetAddress
+          import java.util.concurrent.ConcurrentLinkedQueue
+          import java.util.concurrent.atomic.AtomicInteger
+          import java.util.concurrent.locks.LockSupport
+
+          class BridgeService : Service() {
+
+              companion object {
+                  const val SERVER_PORT = 5555
+                  const val ACTION_START = "com.bridge.mouse.ACTION_START"
+                  const val ACTION_STOP = "com.bridge.mouse.ACTION_STOP"
+                  const val EXTRA_IP = "extra_ip"
+
+                  private const val CHANNEL_ID = "mouse_bridge_session"
+                  private const val NOTIFICATION_ID = 1001
+
+                  // Pre-allocated static button payloads (zero heap allocation on click)
+                  private val PAYLOAD_BD_1 = "BD,1".toByteArray(Charsets.US_ASCII)
+                  private val PAYLOAD_BU_1 = "BU,1".toByteArray(Charsets.US_ASCII)
+                  private val PAYLOAD_BD_2 = "BD,2".toByteArray(Charsets.US_ASCII)
+                  private val PAYLOAD_BU_2 = "BU,2".toByteArray(Charsets.US_ASCII)
+                  private val PAYLOAD_BD_3 = "BD,3".toByteArray(Charsets.US_ASCII)
+                  private val PAYLOAD_BU_3 = "BU,3".toByteArray(Charsets.US_ASCII)
+
+                  private val mainHandler = Handler(Looper.getMainLooper())
+
+                  @Volatile
+                  var isConnected: Boolean = false
+                      private set
+
+                  @Volatile
+                  var activeIp: String? = null
+                      private set
+
+                  @Volatile
+                  var isPointerCaptured: Boolean = false
+                      private set
+
+                  @Volatile
+                  var stateListener: ((connected: Boolean, ip: String?, error: String?) -> Unit)? = null
+
+                  @Volatile
+                  private var instance: BridgeService? = null
+
+                  fun start(context: Context, ip: String) {
+                      val intent = Intent(context, BridgeService::class.java).apply {
+                          action = ACTION_START
+                          putExtra(EXTRA_IP, ip)
+                      }
+                      context.startForegroundService(intent)
+                  }
+
+                  fun stop(context: Context) {
+                      val svc = instance
+                      if (svc != null) {
+                          svc.stopSessionAndSelf()
+                      } else {
+                          context.stopService(Intent(context, BridgeService::class.java))
+                      }
+                  }
+
+                  fun enqueueMove(dx: Int, dy: Int) {
+                      instance?.queueMove(dx, dy)
+                  }
+
+                  fun enqueueScroll(delta: Int) {
+                      instance?.queueScroll(delta)
+                  }
+
+                  fun enqueueButton(buttonId: Int, down: Boolean) {
+                      val payload = when (buttonId) {
+                          1 -> if (down) PAYLOAD_BD_1 else PAYLOAD_BU_1
+                          2 -> if (down) PAYLOAD_BD_2 else PAYLOAD_BU_2
+                          3 -> if (down) PAYLOAD_BD_3 else PAYLOAD_BU_3
+                          else -> return
+                      }
+                      instance?.queueButton(payload)
+                  }
+
+                  fun setCaptureState(captured: Boolean) {
+                      isPointerCaptured = captured
+                      instance?.updateNotification()
+                  }
+              }
+
+              private val sessionSeq = AtomicInteger(0)
+              private val pendingDx = AtomicInteger(0)
+              private val pendingDy = AtomicInteger(0)
+              private val pendingScroll = AtomicInteger(0)
+              private val buttonQueue = ConcurrentLinkedQueue<ByteArray>()
+
+              @Volatile
+              private var running = false
+
+              @Volatile
+              private var senderThread: Thread? = null
+
+              @Volatile
+              private var socket: DatagramSocket? = null
+
+              private var wifiLock: WifiManager.WifiLock? = null
+
+              override fun onCreate() {
+                  super.onCreate()
+                  instance = this
+                  createNotificationChannel()
+              }
+
+              override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+                  when (intent?.action) {
+                      ACTION_STOP -> {
+                          stopSessionAndSelf()
+                          return START_NOT_STICKY
+                      }
+                      ACTION_START -> {
+                          val ip = intent.getStringExtra(EXTRA_IP)?.trim().orEmpty()
+                          if (ip.isEmpty()) {
+                              notifyState(false, null, "Enter a valid Laptop IP")
+                              stopSelf()
+                              return START_NOT_STICKY
+                          }
+                          // Must enter foreground synchronously within 5s of startForegroundService()
+                          promoteToForeground(ip, isPointerCaptured)
+                          startSession(ip)
+                          return START_STICKY
+                      }
+                  }
+                  return START_NOT_STICKY
+              }
+
+              override fun onBind(intent: Intent?): IBinder? = null
+
+              override fun onDestroy() {
+                  shutdownWorker()
+                  releaseWifiLock()
+                  isConnected = false
+                  isPointerCaptured = false
+                  activeIp = null
+                  if (instance === this) {
+                      instance = null
+                  }
+                  notifyState(false, null, null)
+                  super.onDestroy()
+              }
+
+              fun queueMove(dx: Int, dy: Int) {
+                  if (!running) return
+                  if (dx != 0) pendingDx.addAndGet(dx)
+                  if (dy != 0) pendingDy.addAndGet(dy)
+                  LockSupport.unpark(senderThread)
+              }
+
+              fun queueScroll(delta: Int) {
+                  if (!running || delta == 0) return
+                  pendingScroll.addAndGet(delta)
+                  LockSupport.unpark(senderThread)
+              }
+
+              fun queueButton(payload: ByteArray) {
+                  if (!running) return
+                  buttonQueue.offer(payload)
+                  LockSupport.unpark(senderThread)
+              }
+
+              private fun startSession(ipStr: String) {
+                  shutdownWorker()
+                  val mySession = sessionSeq.incrementAndGet()
+                  pendingDx.set(0)
+                  pendingDy.set(0)
+                  pendingScroll.set(0)
+                  buttonQueue.clear()
+                  running = true
+                  acquireWifiLock()
+
+                  val worker = Thread({
+                      Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_DISPLAY)
+                      var localSocket: DatagramSocket? = null
+                      try {
+                          val targetIp = InetAddress.getByName(ipStr)
+                          val sock = DatagramSocket().apply {
+                              try {
+                                  trafficClass = 0xB8 // DSCP EF low-latency QoS
+                                  sendBufferSize = 65536
+                              } catch (_: Exception) {}
+                              connect(targetIp, SERVER_PORT)
+                          }
+                          localSocket = sock
+                          socket = sock
+
+                          if (sessionSeq.get() != mySession || !running) {
+                              sock.close()
+                              return@Thread
+                          }
+
+                          activeIp = ipStr
+                          isConnected = true
+                          updateNotification()
+                          notifyState(true, ipStr, null)
+
+                          val buf = ByteArray(64)
+                          val packet = DatagramPacket(buf, buf.size, targetIp, SERVER_PORT)
+
+                          while (running && sessionSeq.get() == mySession) {
+                              var didWork = false
+
+                              // 1. Flush coalesced movement first so cursor lands before click
+                              val dx = pendingDx.getAndSet(0)
+                              val dy = pendingDy.getAndSet(0)
+                              if (dx != 0 || dy != 0) {
+                                  sendMove(sock, buf, packet, dx, dy)
+                                  didWork = true
+                              }
+
+                              // 2. Flush button events in strict FIFO order
+                              var btn = buttonQueue.poll()
+                              while (btn != null) {
+                                  val mdx = pendingDx.getAndSet(0)
+                                  val mdy = pendingDy.getAndSet(0)
+                                  if (mdx != 0 || mdy != 0) {
+                                      sendMove(sock, buf, packet, mdx, mdy)
+                                  }
+                                  packet.setData(btn, 0, btn.size)
+                                  try {
+                                      sock.send(packet)
+                                  } catch (_: Exception) {}
+                                  didWork = true
+                                  btn = buttonQueue.poll()
+                              }
+
+                              // 3. Flush coalesced scroll
+                              val scroll = pendingScroll.getAndSet(0)
+                              if (scroll != 0) {
+                                  sendScroll(sock, buf, packet, scroll)
+                                  didWork = true
+                              }
+
+                              if (!didWork) {
+                                  LockSupport.park()
+                              }
+                          }
+                      } catch (e: Exception) {
+                          if (sessionSeq.get() == mySession) {
+                              isConnected = false
+                              activeIp = null
+                              notifyState(false, null, "Invalid IP or network unavailable")
+                              mainHandler.post { stopSessionAndSelf() }
+                          }
+                      } finally {
+                          try {
+                              localSocket?.close()
+                          } catch (_: Exception) {}
+                          if (socket === localSocket) {
+                              socket = null
+                          }
+                      }
+                  }, "MouseBridge-UDP")
+
+                  worker.isDaemon = true
+                  senderThread = worker
+                  worker.start()
+              }
+
+              private fun shutdownWorker() {
+                  running = false
+                  val t = senderThread
+                  senderThread = null
+                  if (t != null) {
+                      LockSupport.unpark(t)
+                  }
+                  try {
+                      socket?.close()
+                  } catch (_: Exception) {}
+                  socket = null
+              }
+
+              fun stopSessionAndSelf() {
+                  sessionSeq.incrementAndGet()
+                  shutdownWorker()
+                  releaseWifiLock()
+                  isConnected = false
+                  isPointerCaptured = false
+                  activeIp = null
+                  notifyState(false, null, null)
+                  stopForeground(STOP_FOREGROUND_REMOVE)
+                  stopSelf()
+              }
+
+              private fun sendMove(
+                  sock: DatagramSocket,
+                  buf: ByteArray,
+                  packet: DatagramPacket,
+                  dx: Int,
+                  dy: Int
+              ) {
+                  buf[0] = 'M'.code.toByte()
+                  buf[1] = ','.code.toByte()
+                  var len = writeInt(buf, 2, dx)
+                  buf[len++] = ','.code.toByte()
+                  len = writeInt(buf, len, dy)
+                  packet.setData(buf, 0, len)
+                  try {
+                      sock.send(packet)
+                  } catch (_: Exception) {}
+              }
+
+              private fun sendScroll(
+                  sock: DatagramSocket,
+                  buf: ByteArray,
+                  packet: DatagramPacket,
+                  scroll: Int
+              ) {
+                  buf[0] = 'S'.code.toByte()
+                  buf[1] = ','.code.toByte()
+                  val len = writeInt(buf, 2, scroll)
+                  packet.setData(buf, 0, len)
+                  try {
+                      sock.send(packet)
+                  } catch (_: Exception) {}
+              }
+
+              private fun writeInt(buf: ByteArray, startOffset: Int, value: Int): Int {
+                  var pos = startOffset
+                  if (value == 0) {
+                      buf[pos++] = '0'.code.toByte()
+                      return pos
+                  }
+                  var v: Long = value.toLong()
+                  if (v < 0) {
+                      buf[pos++] = '-'.code.toByte()
+                      v = -v
+                  }
+                  val digitStart = pos
+                  while (v > 0) {
+                      buf[pos++] = ('0'.code + (v % 10).toInt()).toByte()
+                      v /= 10
+                  }
+                  var left = digitStart
+                  var right = pos - 1
+                  while (left < right) {
+                      val tmp = buf[left]
+                      buf[left] = buf[right]
+                      buf[right] = tmp
+                      left++
+                      right--
+                  }
+                  return pos
+              }
+
+              private fun acquireWifiLock() {
+                  try {
+                      if (wifiLock?.isHeld == true) return
+                      val wm = applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager ?: return
+                      val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                          WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+                      } else {
+                          @Suppress("DEPRECATION")
+                          WifiManager.WIFI_MODE_FULL_HIGH_PERF
+                      }
+                      wifiLock = wm.createWifiLock(mode, "MouseBridge:LowLatencyLock").apply {
+                          setReferenceCounted(false)
+                          acquire()
+                      }
+                  } catch (_: Exception) {}
+              }
+
+              private fun releaseWifiLock() {
+                  try {
+                      if (wifiLock?.isHeld == true) {
+                          wifiLock?.release()
+                      }
+                  } catch (_: Exception) {}
+                  wifiLock = null
+              }
+
+              private fun createNotificationChannel() {
+                  val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                  val channel = NotificationChannel(
+                      CHANNEL_ID,
+                      "Mouse Bridge Connection",
+                      NotificationManager.IMPORTANCE_LOW
+                  ).apply {
+                      description = "Keeps the UDP mouse bridge active in the background"
+                      setShowBadge(false)
+                  }
+                  nm.createNotificationChannel(channel)
+              }
+
+              private fun buildNotification(ip: String, captured: Boolean): Notification {
+                  val openIntent = Intent(this, MainActivity::class.java).apply {
+                      flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                  }
+                  val openPi = PendingIntent.getActivity(
+                      this,
+                      0,
+                      openIntent,
+                      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                  )
+
+                  val stopIntent = Intent(this, BridgeService::class.java).apply {
+                      action = ACTION_STOP
+                  }
+                  val stopPi = PendingIntent.getService(
+                      this,
+                      1,
+                      stopIntent,
+                      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                  )
+
+                  val stateText = if (captured) {
+                      "Connected to $ip:$SERVER_PORT • Mouse captured"
+                  } else {
+                      "Connected to $ip:$SERVER_PORT • Capture paused (tap to resume)"
+                  }
+
+                  val disconnectAction = Notification.Action.Builder(
+                      null as Icon?,
+                      "Disconnect",
+                      stopPi
+                  ).build()
+
+                  return Notification.Builder(this, CHANNEL_ID)
+                      .setSmallIcon(R.drawable.ic_mouse_notif)
+                      .setContentTitle("Mouse Bridge Active")
+                      .setContentText(stateText)
+                      .setOngoing(true)
+                      .setOnlyAlertOnce(true)
+                      .setContentIntent(openPi)
+                      .addAction(disconnectAction)
+                      .build()
+              }
+
+              private fun promoteToForeground(ip: String, captured: Boolean) {
+                  val notif = buildNotification(ip, captured)
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                      startForeground(
+                          NOTIFICATION_ID,
+                          notif,
+                          ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+                      )
+                  } else {
+                      startForeground(NOTIFICATION_ID, notif)
+                  }
+              }
+
+              private fun updateNotification() {
+                  val ip = activeIp ?: return
+                  if (!isConnected) return
+                  mainHandler.post {
+                      if (!isConnected) return@post
+                      try {
+                          val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                          nm.notify(NOTIFICATION_ID, buildNotification(ip, isPointerCaptured))
+                      } catch (_: Exception) {}
+                  }
+              }
+
+              private fun notifyState(connected: Boolean, ip: String?, error: String?) {
+                  mainHandler.post {
+                      stateListener?.invoke(connected, ip, error)
+                  }
+              }
+          }
           EOF
 
           cat << 'EOF' > app/src/main/java/com/bridge/mouse/MainActivity.kt
           package com.bridge.mouse
+
+          import android.Manifest
           import android.app.Activity
+          import android.content.Context
+          import android.content.pm.PackageManager
+          import android.content.res.ColorStateList
+          import android.graphics.Color
+          import android.os.Build
           import android.os.Bundle
           import android.view.MotionEvent
           import android.view.View
+          import android.view.WindowManager
+          import android.view.inputmethod.EditorInfo
+          import android.view.inputmethod.InputMethodManager
           import android.widget.Button
           import android.widget.EditText
+          import android.widget.LinearLayout
+          import android.widget.Switch
           import android.widget.TextView
-          import java.net.DatagramPacket
-          import java.net.DatagramSocket
-          import java.net.InetAddress
-          import java.util.concurrent.Executors
 
           class MainActivity : Activity() {
-              private var socket: DatagramSocket? = null
-              private var serverIp: InetAddress? = null
-              private val netExecutor = Executors.newSingleThreadExecutor()
+
+              companion object {
+                  private const val PREFS_NAME = "mouse_bridge_prefs"
+                  private const val KEY_LAST_IP = "last_ip"
+                  private const val KEY_KEEP_AWAKE = "keep_awake"
+                  private const val DEFAULT_IP = "10.82.236.24"
+                  private const val REQ_NOTIF_PERMISSION = 2001
+              }
+
+              private lateinit var ipInput: EditText
+              private lateinit var switchKeepAwake: Switch
+              private lateinit var statusDot: View
+              private lateinit var statusText: TextView
+              private lateinit var sessionControlsRow: LinearLayout
+              private lateinit var btnReleaseCapture: Button
+              private lateinit var btnDisconnect: Button
+              private lateinit var capturePad: CapturePadView
+              private lateinit var padTitle: TextView
+              private lateinit var padSubtitle: TextView
+
+              private var isCaptured = false
+              private var pendingAutoCapture = false
+              private var keepAwakeEnabled = true
+
               private var lastBtnState = 0
+              private var remX = 0f
+              private var remY = 0f
 
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
                   setContentView(R.layout.activity_main)
 
-                  val btn = findViewById<Button>(R.id.btnConnect)
-                  val ipIn = findViewById<EditText>(R.id.ipInput)
-                  val status = findViewById<TextView>(R.id.statusText)
-                  val pad = findViewById<View>(R.id.capturePad)
+                  ipInput = findViewById(R.id.ipInput)
+                  switchKeepAwake = findViewById(R.id.switchKeepAwake)
+                  statusDot = findViewById(R.id.statusDot)
+                  statusText = findViewById(R.id.statusText)
+                  sessionControlsRow = findViewById(R.id.sessionControlsRow)
+                  btnReleaseCapture = findViewById(R.id.btnReleaseCapture)
+                  btnDisconnect = findViewById(R.id.btnDisconnect)
+                  capturePad = findViewById(R.id.capturePad)
+                  padTitle = findViewById(R.id.padTitle)
+                  padSubtitle = findViewById(R.id.padSubtitle)
 
-                  btn.setOnClickListener {
-                      netExecutor.execute {
-                          try {
-                              serverIp = InetAddress.getByName(ipIn.text.toString().trim())
-                              if (socket == null) socket = DatagramSocket()
-                              runOnUiThread {
-                                  status.text = "Mouse Captured! Move physical mouse."
-                                  pad.requestFocus()
-                                  pad.requestPointerCapture()
-                              }
-                          } catch (e: Exception) {
-                              runOnUiThread { status.text = "Error: Invalid IP" }
+                  val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                  val savedIp = BridgeService.activeIp ?: prefs.getString(KEY_LAST_IP, DEFAULT_IP) ?: DEFAULT_IP
+                  ipInput.setText(savedIp)
+
+                  keepAwakeEnabled = prefs.getBoolean(KEY_KEEP_AWAKE, true)
+                  switchKeepAwake.isChecked = keepAwakeEnabled
+                  switchKeepAwake.setOnCheckedChangeListener { _, isChecked ->
+                      keepAwakeEnabled = isChecked
+                      prefs.edit().putBoolean(KEY_KEEP_AWAKE, isChecked).apply()
+                      applyKeepScreenOn(isChecked)
+                  }
+
+                  ipInput.setOnEditorActionListener { _, actionId, _ ->
+                      if (actionId == EditorInfo.IME_ACTION_DONE) {
+                          if (!BridgeService.isConnected) {
+                              connectAndCapture()
                           }
+                          true
+                      } else {
+                          false
                       }
                   }
 
-                  pad.setOnCapturedPointerListener { _, event ->
-                      // Movement
-                      val dx = event.x.toInt()
-                      val dy = event.y.toInt()
-                      if (dx != 0 || dy != 0) sendUdp("M,$dx,$dy")
+                  btnReleaseCapture.setOnClickListener {
+                      releaseMouseCapture()
+                  }
 
-                      // Scroll Wheel
-                      val scroll = event.getAxisValue(MotionEvent.AXIS_VSCROLL)
-                      if (scroll != 0f) sendUdp("S,${(scroll * 120).toInt()}")
+                  btnDisconnect.setOnClickListener {
+                      disconnectSession()
+                  }
 
-                      // Clicks
-                      val curr = event.buttonState
-                      val diff = curr xor lastBtnState
-                      if (diff != 0) {
-                          if ((diff and 1) != 0) sendUdp(if ((curr and 1) != 0) "BD,1" else "BU,1") // Left
-                          if ((diff and 2) != 0) sendUdp(if ((curr and 2) != 0) "BD,2" else "BU,2") // Right
-                          if ((diff and 4) != 0) sendUdp(if ((curr and 4) != 0) "BD,3" else "BU,3") // Middle
-                          lastBtnState = curr
+                  capturePad.setOnClickListener {
+                      when {
+                          !BridgeService.isConnected -> connectAndCapture()
+                          !isCaptured -> requestMouseCapture()
+                          else -> { /* Already captured */ }
                       }
-                      true
+                  }
+
+                  capturePad.onCaptureStateChanged = { captured ->
+                      handlePointerCaptureState(captured)
+                  }
+
+                  capturePad.onCapturedMotion = { event ->
+                      handleCapturedPointerEvent(event)
+                  }
+
+                  requestNotificationPermissionIfNeeded()
+                  syncUi(null)
+              }
+
+              override fun onStart() {
+                  super.onStart()
+                  BridgeService.stateListener = { connected, _, error ->
+                      if (connected && pendingAutoCapture) {
+                          pendingAutoCapture = false
+                          if (hasWindowFocus()) {
+                              requestMouseCapture()
+                          }
+                      } else if (!connected) {
+                          pendingAutoCapture = false
+                          if (isCaptured) {
+                              isCaptured = false
+                              resetInputTracking()
+                          }
+                      }
+                      syncUi(error)
+                  }
+                  isCaptured = capturePad.hasPointerCapture()
+                  BridgeService.setCaptureState(isCaptured)
+                  syncUi(null)
+              }
+
+              override fun onResume() {
+                  super.onResume()
+                  applyKeepScreenOn(keepAwakeEnabled)
+                  isCaptured = capturePad.hasPointerCapture()
+                  BridgeService.setCaptureState(isCaptured)
+                  syncUi(null)
+              }
+
+              override fun onPause() {
+                  super.onPause()
+                  applyKeepScreenOn(false)
+                  if (isCaptured) {
+                      // Ensure no buttons stay stuck if window is minimized or unfocused
+                      releaseHeldButtons()
                   }
               }
 
-              private fun sendUdp(msg: String) {
-                  netExecutor.execute {
-                      try {
-                          serverIp?.let {
-                              val b = msg.toByteArray()
-                              socket?.send(DatagramPacket(b, b.size, it, 5555))
-                          }
-                      } catch (e: Exception) {
-                          // Drop failed packets silently to maintain zero latency
+              override fun onStop() {
+                  super.onStop()
+                  BridgeService.stateListener = null
+              }
+
+              override fun onDestroy() {
+                  applyKeepScreenOn(false)
+                  BridgeService.stateListener = null
+                  super.onDestroy()
+              }
+
+              override fun onPointerCaptureChanged(hasCapture: Boolean) {
+                  super.onPointerCaptureChanged(hasCapture)
+                  handlePointerCaptureState(hasCapture)
+              }
+
+              override fun onWindowFocusChanged(hasFocus: Boolean) {
+                  super.onWindowFocusChanged(hasFocus)
+                  if (!hasFocus && isCaptured) {
+                      handlePointerCaptureState(false)
+                  }
+              }
+
+              private fun connectAndCapture() {
+                  val ip = ipInput.text.toString().trim()
+                  if (ip.isEmpty()) {
+                      syncUi("Enter a valid Laptop IP")
+                      return
+                  }
+                  hideKeyboard()
+                  getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                      .edit()
+                      .putString(KEY_LAST_IP, ip)
+                      .apply()
+
+                  pendingAutoCapture = true
+                  statusDot.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#38BDF8"))
+                  statusText.text = "Connecting to $ip..."
+                  BridgeService.start(this, ip)
+              }
+
+              private fun requestMouseCapture() {
+                  if (!BridgeService.isConnected) return
+                  hideKeyboard()
+                  ipInput.clearFocus()
+                  capturePad.requestFocus()
+                  capturePad.post {
+                      if (BridgeService.isConnected && hasWindowFocus()) {
+                          capturePad.requestPointerCapture()
+                      }
+                  }
+              }
+
+              private fun releaseMouseCapture() {
+                  releaseHeldButtons()
+                  if (capturePad.hasPointerCapture()) {
+                      capturePad.releasePointerCapture()
+                  }
+                  handlePointerCaptureState(false)
+              }
+
+              private fun disconnectSession() {
+                  pendingAutoCapture = false
+                  releaseHeldButtons()
+                  if (capturePad.hasPointerCapture()) {
+                      capturePad.releasePointerCapture()
+                  }
+                  isCaptured = false
+                  resetInputTracking()
+                  BridgeService.stop(this)
+                  syncUi(null)
+              }
+
+              private fun handlePointerCaptureState(captured: Boolean) {
+                  if (isCaptured == captured) return
+                  isCaptured = captured
+                  if (!captured) {
+                      releaseHeldButtons()
+                      resetInputTracking()
+                  }
+                  BridgeService.setCaptureState(captured)
+                  syncUi(null)
+              }
+
+              private fun handleCapturedPointerEvent(event: MotionEvent): Boolean {
+                  if (!BridgeService.isConnected) return false
+
+                  // Sum batched historical deltas + current sample with sub-pixel remainder tracking
+                  var sumX = remX
+                  var sumY = remY
+                  var sumScroll = 0f
+
+                  val history = event.historySize
+                  for (h in 0 until history) {
+                      sumX += event.getHistoricalX(h)
+                      sumY += event.getHistoricalY(h)
+                      sumScroll += event.getHistoricalAxisValue(MotionEvent.AXIS_VSCROLL, h)
+                  }
+                  sumX += event.x
+                  sumY += event.y
+                  sumScroll += event.getAxisValue(MotionEvent.AXIS_VSCROLL)
+
+                  val dx = sumX.toInt()
+                  val dy = sumY.toInt()
+                  remX = sumX - dx
+                  remY = sumY - dy
+
+                  if (dx != 0 || dy != 0) {
+                      BridgeService.enqueueMove(dx, dy)
+                  }
+
+                  if (sumScroll != 0f) {
+                      val scrollDelta = (sumScroll * 120f).toInt()
+                      if (scrollDelta != 0) {
+                          BridgeService.enqueueScroll(scrollDelta)
+                      }
+                  }
+
+                  val curr = event.buttonState
+                  val diff = curr xor lastBtnState
+                  if (diff != 0) {
+                      if ((diff and MotionEvent.BUTTON_PRIMARY) != 0) {
+                          BridgeService.enqueueButton(1, (curr and MotionEvent.BUTTON_PRIMARY) != 0)
+                      }
+                      if ((diff and MotionEvent.BUTTON_SECONDARY) != 0) {
+                          BridgeService.enqueueButton(2, (curr and MotionEvent.BUTTON_SECONDARY) != 0)
+                      }
+                      if ((diff and MotionEvent.BUTTON_TERTIARY) != 0) {
+                          BridgeService.enqueueButton(3, (curr and MotionEvent.BUTTON_TERTIARY) != 0)
+                      }
+                      lastBtnState = curr
+                  }
+                  return true
+              }
+
+              private fun releaseHeldButtons() {
+                  if (lastBtnState == 0) return
+                  if ((lastBtnState and MotionEvent.BUTTON_PRIMARY) != 0) {
+                      BridgeService.enqueueButton(1, false)
+                  }
+                  if ((lastBtnState and MotionEvent.BUTTON_SECONDARY) != 0) {
+                      BridgeService.enqueueButton(2, false)
+                  }
+                  if ((lastBtnState and MotionEvent.BUTTON_TERTIARY) != 0) {
+                      BridgeService.enqueueButton(3, false)
+                  }
+                  lastBtnState = 0
+              }
+
+              private fun resetInputTracking() {
+                  remX = 0f
+                  remY = 0f
+                  lastBtnState = 0
+              }
+
+              private fun syncUi(errorMsg: String?) {
+                  val connected = BridgeService.isConnected
+                  val ip = BridgeService.activeIp ?: ipInput.text.toString().trim()
+
+                  ipInput.isEnabled = !connected
+                  ipInput.alpha = if (connected) 0.65f else 1.0f
+
+                  if (errorMsg != null) {
+                      sessionControlsRow.visibility = View.GONE
+                      statusDot.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#EF4444"))
+                      statusText.text = "Error: $errorMsg"
+                      capturePad.setBackgroundResource(R.drawable.bg_pad_connect)
+                      padTitle.text = "CONNECT & CAPTURE"
+                      padSubtitle.text = "Check Laptop IP and tap to retry"
+                      return
+                  }
+
+                  when {
+                      !connected -> {
+                          sessionControlsRow.visibility = View.GONE
+                          statusDot.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#94A3B8"))
+                          statusText.text = "Ready • Disconnected"
+                          capturePad.setBackgroundResource(R.drawable.bg_pad_connect)
+                          padTitle.text = "CONNECT & CAPTURE"
+                          padSubtitle.text = "Tap to start UDP bridge & lock physical mouse"
+                      }
+                      isCaptured -> {
+                          sessionControlsRow.visibility = View.VISIBLE
+                          btnReleaseCapture.isEnabled = true
+                          btnReleaseCapture.alpha = 1.0f
+                          statusDot.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#10B981"))
+                          statusText.text = "Connected ($ip) • Mouse Captured"
+                          capturePad.setBackgroundResource(R.drawable.bg_pad_captured)
+                          padTitle.text = "MOUSE CAPTURED"
+                          padSubtitle.text = "Move physical mouse • Tap outside or Release to use phone"
+                      }
+                      else -> {
+                          sessionControlsRow.visibility = View.VISIBLE
+                          btnReleaseCapture.isEnabled = false
+                          btnReleaseCapture.alpha = 0.45f
+                          statusDot.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#F59E0B"))
+                          statusText.text = "Connected ($ip) • Capture Paused"
+                          capturePad.setBackgroundResource(R.drawable.bg_pad_recapture)
+                          padTitle.text = "RE-CAPTURE MOUSE"
+                          padSubtitle.text = "Bridge active in background • Tap anywhere here to lock mouse"
+                      }
+                  }
+              }
+
+              private fun applyKeepScreenOn(enable: Boolean) {
+                  if (enable) {
+                      window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                  } else {
+                      window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                  }
+              }
+
+              private fun hideKeyboard() {
+                  val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+                  imm?.hideSoftInputFromWindow(ipInput.windowToken, 0)
+              }
+
+              private fun requestNotificationPermissionIfNeeded() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                      if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                          requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIF_PERMISSION)
                       }
                   }
               }
